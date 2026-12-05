@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Diskon Natal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hangat, meriah tapi rapi — alat hitung kasir
+   IDEA: label harga / tag kado Natal yang tergantung di pita
+   PICTURE: tag kado besar berisi hasil promo live, dengan ornamen
+   COLOUR+TYPE: hijau cemara, merah Natal, emas; Playfair + Plus Jakarta Sans
+   LAYOUT: input kiri, tag hasil kanan; tumpuk di bawah 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#0c1f18);--pine:light-dark(#0f3b2c,#0a2a1f);--red:light-dark(#b3122b,#e0485c);--gold:#e3b04b;--ink:light-dark(#1b1a17,#f1ece3);--mute:light-dark(#5d5a52,#b4ad9f);--card:light-dark(#ffffff,#13302a);--line:light-dark(#e3ddd2,#24463c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Playfair Display",Georgia,serif}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pine);color:#f6f1e6;padding-bottom:clamp(90px,10vw,130px);position:relative;overflow:hidden}
+.top h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;text-wrap:balance}
+.top p{margin:12px 0 0;max-width:60ch;color:#d6e3da}
+.tnc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tnc span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.tnc b{color:var(--gold)}
+.snow{position:absolute;inset:0;pointer-events:none;opacity:.5}
+</style>
+<header class="band top">
+  <svg class="snow" aria-hidden="true" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice">
+    <g fill="#fff">
+      <circle cx="80" cy="40" r="3"/><circle cx="210" cy="120" r="2"/><circle cx="350" cy="60" r="2.5"/><circle cx="520" cy="190" r="2"/><circle cx="640" cy="30" r="3"/><circle cx="760" cy="140" r="2"/><circle cx="900" cy="70" r="2.5"/><circle cx="1040" cy="200" r="2"/><circle cx="1150" cy="50" r="3"/><circle cx="430" cy="250" r="2"/><circle cx="980" cy="260" r="2"/><circle cx="140" cy="230" r="2.5"/>
+    </g>
+  </svg>
+  <div class="wrap" style="position:relative">
+    <h1>Kalkulator Diskon Natal</h1>
+    <p>Pilih jenis promo, masukkan total belanja, dan hasilnya langsung muncul sesuai syarat &amp; ketentuan.</p>
+    <div class="tnc">
+      <span>Cashback <b>hingga 20% Coin Cakra</b></span>
+      <span>Potongan langsung <b>10%</b></span>
+      <span>Min. belanja <b>Rp100.000</b></span>
+      <span>Maks. <b>Rp500.000</b></span>
+    </div>
+  </div>
+</header>
+
+<style>
+.main{margin-top:calc(-1 * clamp(70px,8vw,110px));padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.tagbox{order:-1}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.panel h2{margin:0 0 18px;font-size:22px;line-height:1.2}
+label,.lab{display:block;font-weight:600;margin-bottom:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.modes button{min-height:64px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left;padding:10px 14px;line-height:1.3}
+.modes button b{display:block;font-size:16px}
+.modes button small{color:var(--mute);font-size:13px}
+.modes button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.modes button[aria-pressed=true] b{color:var(--red)}
+.money{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s}
+.money:focus-within{border-color:var(--red)}
+.money span{padding:0 4px 0 16px;font-weight:700;color:var(--mute)}
+.money input{flex:1;border:0;background:transparent;color:var(--ink);font-size:24px;font-weight:700;padding:12px 16px 12px 4px;outline:none;width:100%}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.presets button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;font-size:14px}
+.presets button:hover{border-color:var(--red);color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pct{font-size:22px;font-weight:700;color:var(--red)}
+input[type=range]{width:100%;accent-color:var(--red);height:44px;margin:0}
+.pctbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pctbtns button{min-height:44px;min-width:56px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.pctbtns button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.fixed{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
+.hint{font-size:14px;color:var(--mute);margin:14px 0 0}
+</style>
+<main class="band main">
+<div class="wrap grid">
+  <section class="panel">
+    <h2>Rincian belanja</h2>
+    <span class="lab">Jenis promo</span>
+    <div class="modes" id="modes">
+      <button type="button" data-m="cb"><b>Cashback Coin Cakra</b><small>Hingga 20%, bayar harga asli, dapat coin</small></button>
+      <button type="button" data-m="pot"><b>Potongan langsung</b><small>10%, langsung mengurangi harga</small></button>
+    </div>
+
+    <label for="total">Total belanja</label>
+    <div class="money"><span>Rp</span><input id="total" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+    <div class="presets" id="presets"></div>
+
+    <div id="cbCtl">
+      <div class="row"><label for="pct" style="margin:0">Persentase cashback</label><span class="pct" id="pctOut">20%</span></div>
+      <input type="range" id="pct" min="0" max="20" step="1" value="20">
+      <div class="pctbtns" id="pctbtns"></div>
+      <p class="hint">Cashback "hingga 20%" diberikan dalam bentuk Coin Cakra (1 coin = Rp1.000, pecahan dibulatkan ke bawah). Atur persentasenya sesuai produk atau kategori yang dibeli.</p>
+    </div>
+    <div id="potCtl" hidden>
+      <div class="fixed"><span class="lab" style="margin:0">Persentase potongan</span><span class="pct">10%</span></div>
+      <p class="hint">Potongan langsung tetap 10% dan langsung mengurangi total yang dibayar.</p>
+    </div>
+  </section>
+
+<style>
+.tagbox{display:flex}
+.tag{position:relative;flex:1;background:var(--red);color:#fff;border-radius:22px;padding:clamp(24px,3.5vw,38px);padding-top:64px;overflow:hidden;box-shadow:0 18px 40px rgba(120,10,30,.3)}
+.tag::before{content:"";position:absolute;top:22px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
+.tag .orn{position:absolute;right:-20px;bottom:-24px;width:190px;height:190px;opacity:.18}
+.status{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.status.ok{background:var(--gold);color:#3a2a05}
+.lbl{margin:18px 0 0;font-size:14px;color:#ffd9de}
+.big .unit{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:17px;font-weight:700;color:var(--gold);margin-top:6px}
+.big{font-size:clamp(40px,6vw,60px);line-height:1.05;font-weight:800;margin:2px 0 0;white-space:nowrap}
+.lines{margin:22px 0 0;border-top:1px dashed rgba(255,255,255,.4);padding-top:14px}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.lines dd{margin:0;font-weight:700;white-space:nowrap;text-align:right}
+.lines dt{color:#ffe3e7}
+.lines .pay{border-top:1px solid rgba(255,255,255,.35);margin-top:6px;padding-top:10px;font-size:19px}
+.lines .pay dt{color:#fff;font-weight:700}
+.meter{margin-top:18px}
+.meter .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.meter .fill{height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .35s ease}
+.meter small{display:block;margin-top:6px;font-size:13px;color:#ffe3e7}
+.cmp{margin-top:16px;background:rgba(0,0,0,.16);border-radius:12px;padding:10px 14px;font-size:14px}
+.copy{margin-top:16px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#fff;color:var(--red);font-weight:700;cursor:pointer}
+</style>
+  <section class="tagbox" aria-live="polite">
+    <div class="tag">
+      <svg class="orn" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><path d="M50 4 L58 40 L96 50 L58 60 L50 96 L42 60 L4 50 L42 40 Z"/></g></svg>
+      <span class="status" id="status">Masukkan total belanja</span>
+      <p class="lbl" id="bigLbl">Cashback didapat</p>
+      <p class="big" id="save">Rp0</p>
+      <dl class="lines" id="lines"></dl>
+      <div class="meter"><div class="bar"><div class="fill" id="fill"></div></div><small id="meterTxt"></small></div>
+      <div class="cmp" id="cmp"></div>
+      <button class="copy" id="copy" type="button">Salin rincian</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<style>
+.rules{padding-top:0}
+.rules .panel{box-shadow:none}
+.rules ol{margin:0;padding-left:20px;max-width:70ch}
+.rules li{margin:6px 0}
+.ex{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+.ex th,.ex td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ex th:first-child,.ex td:first-child{text-align:left}
+.ex th{font-weight:600;color:var(--mute);font-size:14px}
+</style>
+<section class="band rules">
+  <div class="wrap panel">
+    <h2>Syarat &amp; ketentuan</h2>
+    <ol>
+      <li>Pembeli memilih salah satu promo: cashback Coin Cakra hingga 20% atau potongan langsung 10%.</li>
+      <li>Minimum pembelian Rp100.000 untuk kedua promo. Di bawah itu, promo tidak berlaku.</li>
+      <li>Maksimal 500 Coin Cakra (senilai Rp500.000) untuk cashback, dan maksimal Rp500.000 untuk potongan, per transaksi.</li>
+      <li>Cashback 20% mentok di belanja Rp2.500.000. Potongan 10% mentok di belanja Rp5.000.000.</li>
+      <li>Cashback tidak mengurangi harga: pembeli tetap membayar harga asli, lalu menerima Coin Cakra, bukan uang. Kurs: 1 Coin Cakra = Rp1.000; pecahan coin dibulatkan ke bawah.</li>
+    </ol>
+    <div class="scroll">
+    <table class="ex">
+      <thead><tr><th>Contoh belanja</th><th>Coin Cakra 20%</th><th>Potongan 10%</th><th>Bayar (potongan)</th></tr></thead>
+      <tbody id="ex"></tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const MIN=100000, CAP=500000, POT=10;
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const RATE=1000; // 1 Coin Cakra = Rp1.000
+const toCoin=n=>Math.floor(n/RATE);
+const coin=n=>toCoin(n).toLocaleString('id-ID')+' Coin Cakra';
+const tot=$('total'), pct=$('pct');
+let mode='cb';
+
+function calc(t,p){
+  const raw=t>=MIN?Math.round(t*p/100):0;
+  const d=Math.min(raw,CAP);
+  return {raw,d,capped:raw>CAP};
+}
+
+$('presets').innerHTML=[100000,250000,500000,1000000,2500000,5000000].map(v=>`<button type="button" data-v="${v}">${rp(v)}</button>`).join('');
+$('pctbtns').innerHTML=[5,10,15,20].map(v=>`<button type="button" data-p="${v}">${v}%</button>`).join('');
+$('ex').innerHTML=[50000,100000,750000,2500000,5000000,8000000].map(t=>{const c=calc(t,20),p=calc(t,POT);return `<tr><td>${rp(t)}</td><td>${coin(c.d)}</td><td>${rp(p.d)}</td><td>${rp(t-p.d)}</td></tr>`}).join('');
+
+function getT(){return parseInt(tot.value.replace(/\D/g,''),10)||0}
+const row=(a,b,cls='')=>`<div class="${cls}"><dt>${a}</dt><dd>${b}</dd></div>`;
+
+function render(){
+  const t=getT(), cbP=+pct.value, p=mode==='cb'?cbP:POT, r=calc(t,p);
+  const word=mode==='cb'?'Cashback':'Potongan';
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('cbCtl').hidden=mode!=='cb'; $('potCtl').hidden=mode==='cb';
+  $('pctOut').textContent=cbP+'%';
+  document.querySelectorAll('#pctbtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===cbP));
+
+  const fmt=mode==='cb'?coin:rp;
+  $('bigLbl').textContent=mode==='cb'?'Cashback didapat':'Kamu hemat';
+  $('save').innerHTML=mode==='cb'
+    ? `${toCoin(r.d).toLocaleString('id-ID')}<small class="unit">Coin Cakra · senilai ${rp(toCoin(r.d)*RATE)}</small>`
+    : rp(r.d);
+  const rawTxt=r.capped?`<s>${fmt(r.raw)}</s>`:fmt(r.raw);
+  let html=row('Total belanja',rp(t))+row(`${word} ${p}%`,rawTxt);
+  if(r.capped) html+=row('Dibatasi maks.',fmt(CAP));
+  if(mode==='cb'){
+    html+=row('Total bayar (harga asli)',rp(t),'pay')+row('Coin Cakra diterima',coin(r.d))+row('Nilai coin',rp(toCoin(r.d)*RATE));
+  }else{
+    html+=row('Total bayar',rp(t-r.d),'pay');
+  }
+  $('lines').innerHTML=html;
+
+  const st=$('status'); st.className='status';
+  if(!t) st.textContent='Masukkan total belanja';
+  else if(t<MIN) st.textContent='Kurang '+rp(MIN-t)+' lagi untuk dapat promo';
+  else if(p===0) st.textContent='Persentase cashback 0%';
+  else if(r.d===CAP){st.className='status ok';st.textContent=word+' maksimal tercapai'}
+  else{st.className='status ok';st.textContent=word+' berlaku'}
+
+  $('fill').style.width=(r.d/CAP*100)+'%';
+  const capAt=p?Math.ceil(CAP*100/p):0;
+  $('meterTxt').textContent=`Terpakai ${fmt(r.d)} dari ${fmt(CAP)}`+(p&&t>=MIN&&r.d<CAP?` · maks. tercapai di belanja ${rp(capAt)}`:'');
+
+  const c=toCoin(calc(t,cbP).d)*RATE, q=calc(t,POT).d;
+  $('cmp').textContent = t<MIN ? 'Kedua promo butuh minimum belanja Rp100.000.'
+    : `Perbandingan: cashback ${cbP}% = ${coin(c)} (bayar ${rp(t)}), potongan 10% = hemat ${rp(q)} (bayar ${rp(t-q)}). `+
+      (c>q?`Nilai cashback lebih besar ${rp(c-q)}, tapi dalam bentuk Coin Cakra, bukan uang.`:c<q?`Potongan lebih besar ${rp(q-c)} dan langsung mengurangi harga.`:'Nilainya sama; potongan langsung mengurangi harga, cashback berupa coin.');
+  try{localStorage.setItem('xmasDisc2',JSON.stringify({t,p:cbP,mode}))}catch(e){}
+}
+
+tot.addEventListener('input',()=>{const t=getT();tot.value=t?t.toLocaleString('id-ID'):'';render()});
+pct.addEventListener('input',render);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;render()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tot.value=(+b.dataset.v).toLocaleString('id-ID');render()});
+$('pctbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pct.value=b.dataset.p;render()});
+$('copy').addEventListener('click',async()=>{
+  const t=getT(), p=mode==='cb'?+pct.value:POT, r=calc(t,p);
+  const txt=mode==='cb'
+    ? `Promo Natal - Cashback ${p}% Coin Cakra\nTotal belanja: ${rp(t)}\nTotal bayar: ${rp(t)}\nCashback: ${coin(r.d)}${r.capped?' (maks.)':''}`
+    : `Promo Natal - Potongan ${p}%\nTotal belanja: ${rp(t)}\nPotongan: ${rp(r.d)}${r.capped?' (maks.)':''}\nTotal bayar: ${rp(t-r.d)}`;
+  const b=$('copy');
+  try{await navigator.clipboard.writeText(txt);b.textContent='Tersalin ✓'}catch(e){b.textContent='Gagal menyalin'}
+  setTimeout(()=>b.textContent='Salin rincian',1600);
+});
+
+let s=null; try{s=JSON.parse(localStorage.getItem('xmasDisc2'))}catch(e){}
+const s0=s&&s.t?s:{t:1500000,p:20,mode:'cb'};
+tot.value=s0.t.toLocaleString('id-ID'); pct.value=Math.min(20,Math.max(0,s0.p|0)); mode=s0.mode==='pot'?'pot':'cb';
+render();
+}
+</script>
+</body>
+</html>
